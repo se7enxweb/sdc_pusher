@@ -32,7 +32,7 @@ $password = $options['password'];
 $debug = $options['debug'];
 
 if ($debug) {
-    print_r($options);
+    print_r(array_diff_key((array)$options, ['password' => true]));
 }
 
 //eZDB::setErrorHandling(eZDB::ERROR_HANDLING_EXCEPTIONS);

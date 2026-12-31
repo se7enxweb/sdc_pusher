@@ -177,7 +177,7 @@ try {
         $progressBar->start();
     }
 
-    $stats = [];
+    $stats = 0;
     $delayForComments = [];
     $i = 0;
     foreach ($objects as $index => $object) {
@@ -230,7 +230,8 @@ try {
                 }
                 if (!file_exists($pdfFilePath)) {
                     $pdf = shell_exec(
-                        'php /mnt/efs/cluster-openpa/migration/sdc_pusher/generate_pdf.php -sbackend -q --id=' . $post->id
+                        escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(__DIR__ . '/generate_pdf.php')
+                        . ' -sbackend -q --id=' . (int)$post->id
                     );
                     eZDir::mkdir(dirname($pdfFilePath), false, true);
                     file_put_contents($pdfFilePath, $pdf);
@@ -349,8 +350,8 @@ try {
     $errCode = $e->getCode();
     $errCode = $errCode != 0 ? $errCode : 1; // If an error has occured, script must terminate with a status other than 0
     $cli->output();
-    $cli->error('#' . $post->id . ' ' . $e->getMessage());
-    if ($debug) {
+    $cli->error((isset($post->id) ? '#' . $post->id . ' ' : '') . $e->getMessage());
+    if (!empty($debug)) {
         $cli->error($e->getTraceAsString());
     }
     $script->shutdown($errCode);

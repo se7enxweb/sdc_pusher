@@ -164,7 +164,7 @@ eZFile::create('export_iter.csv', __DIR__, '');
 $cli->output('Create csv');
 $fp = fopen($export, 'w');
 foreach ($rows as $fields) {
-    fputcsv($fp, $fields, '|');
+    fputcsv($fp, $fields, '|', '"', '\\');
 }
 fclose($fp);
 

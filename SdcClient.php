@@ -35,11 +35,11 @@ class SdcClient
 
     private $messageSerializer;
 
-    public function __construct(string $baseUri = null, string $username = null, string $password = null)
+    public function __construct(?string $baseUri = null, ?string $username = null, ?string $password = null)
     {
         $this->username = $username;
         $this->password = $password;
-        $this->baseUri = rtrim($baseUri, '/');
+        $this->baseUri = rtrim((string)$baseUri, '/');
         $this->apiUri = $this->baseUri . '/api';
         $this->locale = 'it';
         $this->client = new Client();
@@ -52,7 +52,7 @@ class SdcClient
 
     public function getCurrentUserId(): ?string
     {
-        return false; // @see https://gitlab.com/opencontent/stanza-del-cittadino/core/-/issues/1637
+        return null; // @see https://gitlab.com/opencontent/stanza-del-cittadino/core/-/issues/1637
     }
 
     public function getAccessToken(): ?string

@@ -248,17 +248,17 @@ class SensorSdcPusher
             SensorSdcPusher::warningOnDebug(json_encode($responseData));
         }
 
-        $file = new SplFileObject('/mnt/efs/cluster-openpa/migration/sdc_pusher/missing-messages.csv', 'a');
+        $file = new SplFileObject(__DIR__ . '/missing-messages.csv', 'a');
         foreach ($post->comments as $message) {
             $messageCsv = $this->buildMessageQuery($data, $post, $message, $operatorId);
             if (!empty($messageCsv['message'])) {
-                $file->fputcsv(array_values($messageCsv), '|');
+                $file->fputcsv(array_values($messageCsv), '|', '"', '\\');
             }
         }
         foreach ($post->responses as $message) {
             $messageCsv = $this->buildMessageQuery($data, $post, $message, $operatorId);
             if (!empty($messageCsv['message'])) {
-                $file->fputcsv(array_values($messageCsv), '|');
+                $file->fputcsv(array_values($messageCsv), '|', '"', '\\');
             }
         }
 
@@ -330,6 +330,10 @@ class SensorSdcPusher
 
     public static function notify($endpoint, $message)
     {
+        if (empty($endpoint)) {
+            return;
+        }
+
         $ch = curl_init($endpoint);
         $data = json_encode([
             "text" => $message,
@@ -337,8 +341,7 @@ class SensorSdcPusher
         curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'POST');
         curl_setopt($ch, CURLOPT_POSTFIELDS, $data);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+        curl_setopt($ch, CURLOPT_TIMEOUT, 10);
         curl_exec($ch);
-        curl_close($ch);
     }
 }
