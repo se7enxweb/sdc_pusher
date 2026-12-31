@@ -86,7 +86,7 @@ class SdcPayload extends eZPersistentObject
             if ($truncate) {
                 if ($id){
                     SensorSdcPusher::debug('Remove sdc_payload for id ' . $id, false);
-                    $db->query("DELETE FROM sdc_payload WHERE id = '$id'");
+                    $db->query("DELETE FROM sdc_payload WHERE id = '" . $db->escapeString((string)$id) . "'");
                 }else {
                     SensorSdcPusher::debug('Truncate sdc_payload', false);
                     $db->query('TRUNCATE sdc_payload');
